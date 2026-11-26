@@ -88,13 +88,13 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.982 0.003 240);
+  --background: oklch(0.992 0.002 160);
   --foreground: oklch(0.185 0.014 250);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.185 0.014 250);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.185 0.014 250);
-  --primary: oklch(0.42 0.105 162);
+  --primary: oklch(0.37 0.085 162);
   --primary-foreground: oklch(0.99 0.003 162);
   --secondary: oklch(0.958 0.005 245);
   --secondary-foreground: oklch(0.24 0.016 250);
@@ -130,8 +130,8 @@
   --status-danger-dot: oklch(0.58 0.195 24);
   --status-neutral-bg: oklch(0.945 0.005 245);
   --status-neutral-fg: oklch(0.43 0.012 250);
-  --table-header: oklch(0.968 0.004 245);
-  --table-row-hover: oklch(0.975 0.007 162);
+  --table-header: oklch(0.952 0.014 158);
+  --table-row-hover: oklch(0.978 0.008 158);
 }
 
 .dark {

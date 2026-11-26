@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Search, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Maximize2, Minimize2, Search, X } from "lucide-react";
 import {
   REQUISITION_ROWS,
   formatBRL,
@@ -7,76 +7,145 @@ import {
   type RequisitionRow,
 } from "@/data/requisitions";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 10;
 
-function RqStatusBadge({ status }: { status: RequisitionRow["rqStatus"] }) {
-  if (status === "NÃO INFORMADO") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-status-neutral-bg px-2.5 py-0.5 text-[11px] font-medium text-status-neutral-fg whitespace-nowrap">
-        <span className="size-1.5 rounded-full bg-muted-foreground/60" />
-        Não informado
-      </span>
-    );
+function formatRqStatus(status: RequisitionRow["rqStatus"]) {
+  if (status === "NÃO INFORMADO") return "Não informado";
+  return status === "BAIXADO" ? "Baixado" : "Aprovado";
+}
+
+function formatCheckLabel(row: RequisitionRow) {
+  const purchased = row.poQty ?? 0;
+  if (row.checkStatus === "complete") {
+    return `Completa (${purchased}/${row.requestedQty})`;
   }
-  const label = status === "BAIXADO" ? "Baixado" : "Aprovado";
+  if (row.checkStatus === "partial") {
+    const missing = Math.max(0, row.requestedQty - purchased);
+    return `Faltam ${missing} (${purchased}/${row.requestedQty})`;
+  }
+  return "Aguardando pedido";
+}
+
+function getOrderTotal(row: RequisitionRow) {
+  if (row.poUnitPrice === null || row.poQty === null) return null;
+  return row.poUnitPrice * row.poQty;
+}
+
+function DetailField({ label, value }: { label: string; value: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success-bg px-2.5 py-0.5 text-[11px] font-medium text-status-success-fg whitespace-nowrap">
-      <span className="size-1.5 rounded-full bg-status-success-dot" />
-      {label}
-    </span>
+    <div className="border-b border-border/70 py-3">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="mt-1 text-sm font-normal text-foreground">{value}</div>
+    </div>
   );
 }
 
-function QuantityCheckCell({ row }: { row: RequisitionRow }) {
-  const purchased = row.poQty ?? 0;
-  const pct = row.requestedQty > 0 ? Math.min(100, Math.round((purchased / row.requestedQty) * 100)) : 0;
+function RequisitionDetailDrawer({
+  row,
+  onClose,
+}: {
+  row: RequisitionRow;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
-  if (row.checkStatus === "complete") {
-    return (
-      <div className="flex min-w-[155px] flex-col gap-1.5">
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-status-success-bg px-2.5 py-0.5 text-[11px] font-medium text-status-success-fg whitespace-nowrap">
-          <span className="size-1.5 rounded-full bg-status-success-dot" />
-          Quantidade completa
-        </span>
-        <div className="flex items-center gap-2">
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-status-success-dot" style={{ width: "100%" }} />
-          </div>
-          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-            {purchased} de {row.requestedQty}
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  if (row.checkStatus === "partial") {
-    const missing = Math.max(0, row.requestedQty - purchased);
-    return (
-      <div className="flex min-w-[155px] flex-col gap-1.5">
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-status-danger-bg px-2.5 py-0.5 text-[11px] font-medium text-status-danger-fg whitespace-nowrap">
-          <span className="size-1.5 rounded-full bg-status-danger-dot" />
-          Faltam {missing}
-        </span>
-        <div className="flex items-center gap-2">
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-status-danger-dot" style={{ width: `${pct}%` }} />
-          </div>
-          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-            {purchased} de {row.requestedQty}
-          </span>
-        </div>
-      </div>
-    );
-  }
+  const orderTotal = getOrderTotal(row);
 
   return (
-    <div className="flex min-w-[155px] flex-col gap-1">
-      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-status-neutral-bg px-2.5 py-0.5 text-[11px] font-medium text-status-neutral-fg whitespace-nowrap">
-        <span className="size-1.5 rounded-full bg-muted-foreground/50" />
-        Aguardando pedido
-      </span>
-      <span className="text-[11px] text-muted-foreground">Nenhuma quantidade comprada</span>
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <div
+        className="fixed inset-0 bg-foreground/25 backdrop-blur-[1px]"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Detalhes de ${row.rqCode}`}
+        className="relative z-10 flex h-full w-full max-w-[540px] flex-col bg-card shadow-2xl"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold tracking-[0.12em] text-primary uppercase">
+              Rastreabilidade
+            </p>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+              {row.rqCode} · {row.requestedProductName}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar detalhes"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-primary/80 text-foreground transition hover:bg-accent"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-6 py-4">
+          <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+            <DetailField label="Requisição" value={row.rqCode} />
+            <DetailField label="Solicitante" value={row.requester} />
+            <DetailField label="Data de criação" value={row.createdAt} />
+            <DetailField label="Última atualização" value={row.updatedAt} />
+            <DetailField label="Setor" value={row.sector} />
+            <DetailField label="Filial" value={row.branch} />
+            <DetailField label="Destino" value={row.destinationType} />
+            <DetailField label="Placa / Referência" value={row.destinationRef} />
+            <DetailField
+              label="Produto requisitado"
+              value={`${row.requestedProductCode} · ${row.requestedProductName}`}
+            />
+            <DetailField
+              label="Quantidade requisitada"
+              value={`${row.requestedQty} ${row.requestedUnit}`}
+            />
+            <DetailField label="Valor unit. requisitado" value={formatBRL(row.requestedUnitPrice)} />
+            <DetailField label="Situação RQ" value={formatRqStatus(row.rqStatus)} />
+            <DetailField label="Pedido de compra" value={row.poCode ?? "Não gerado"} />
+            <DetailField label="Data do pedido" value={row.poDate ?? "—"} />
+            <DetailField
+              label="Produto do pedido"
+              value={
+                row.poProductCode && row.poProductName
+                  ? `${row.poProductCode} · ${row.poProductName}`
+                  : "—"
+              }
+            />
+            <DetailField
+              label="Quantidade comprada"
+              value={row.poQty !== null && row.poUnit ? `${row.poQty} ${row.poUnit}` : "—"}
+            />
+            <DetailField label="Conferência da quantidade" value={formatCheckLabel(row)} />
+            <DetailField
+              label="Valor total do pedido"
+              value={orderTotal !== null ? formatBRL(orderTotal) : "—"}
+            />
+            <DetailField label="Fornecedor" value={row.supplier ?? "—"} />
+            <DetailField
+              label="Valor unit. no pedido"
+              value={row.poUnitPrice !== null ? formatBRL(row.poUnitPrice) : "—"}
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end border-t border-border px-6 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+          >
+            Concluir consulta
+          </button>
+        </div>
+      </aside>
     </div>
   );
 }
@@ -85,6 +154,7 @@ export function RequisitionsTable() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState(false);
+  const [selectedRow, setSelectedRow] = useState<RequisitionRow | null>(null);
 
   const filtered = useMemo(
     () => REQUISITION_ROWS.filter((row) => matchesSearch(row, query)),
@@ -99,7 +169,7 @@ export function RequisitionsTable() {
   const visibleOrderValue = useMemo(
     () =>
       filtered.reduce(
-        (sum, row) => sum + (row.poUnitPrice !== null && row.poQty !== null ? row.poUnitPrice * row.poQty : 0),
+        (sum, row) => sum + (getOrderTotal(row) ?? 0),
         0,
       ),
     [filtered],
@@ -199,207 +269,134 @@ export function RequisitionsTable() {
 
       <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <div className="flex-1 overflow-auto">
-          <table className="w-full min-w-[1460px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[960px] border-collapse text-left text-[13px]">
             <thead className="sticky top-0 z-20 bg-table-header">
-              <tr className="border-b border-border text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                <th className="sticky left-0 z-30 border-r border-border/70 bg-table-header px-4 py-3.5">
-                  Requisição
-                </th>
-                <th className="px-4 py-3.5">Criação</th>
-                <th className="px-4 py-3.5">Setor / Filial</th>
-                <th className="px-4 py-3.5">Destino</th>
-                <th className="px-4 py-3.5">Produto requisitado</th>
-                <th className="px-4 py-3.5 text-right">Qtd. req.</th>
-                <th className="px-4 py-3.5">Situação RQ</th>
-                <th className="px-4 py-3.5">Pedido</th>
-                <th className="px-4 py-3.5">Produto do pedido</th>
-                <th className="px-4 py-3.5 text-right">Qtd. PC</th>
-                <th className="px-4 py-3.5">Conferência da quantidade</th>
-                <th className="px-4 py-3.5">Fornecedor</th>
+              <tr className="border-b border-border/80 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                <th className="px-4 py-3">Data</th>
+                <th className="px-4 py-3">Requisição</th>
+                <th className="px-4 py-3">Produto</th>
+                <th className="px-4 py-3">Setor</th>
+                <th className="px-4 py-3">Destino</th>
+                <th className="px-4 py-3">Pedido</th>
+                <th className="px-4 py-3">Quantidade</th>
+                <th className="px-4 py-3">Valor</th>
+                <th className="px-4 py-3 text-right">Detalhes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/80">
+            <tbody className="divide-y divide-border/60">
               {pageRows.length === 0 ? (
                 <tr>
-                  <td colSpan={12} className="px-6 py-16 text-center text-sm text-muted-foreground">
+                  <td colSpan={9} className="px-6 py-16 text-center text-sm text-muted-foreground">
                     Nenhum registro encontrado para{" "}
                     <span className="font-medium text-foreground">&ldquo;{query}&rdquo;</span>.
                   </td>
                 </tr>
               ) : (
-                pageRows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="group transition-colors hover:bg-table-row-hover"
-                  >
-                    <td className="sticky left-0 z-10 border-r border-border/60 bg-card px-4 py-3.5 align-top transition-colors group-hover:bg-table-row-hover">
-                      <div className="font-mono text-[13px] font-semibold text-foreground whitespace-nowrap">
-                        {row.rqCode}
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-muted-foreground">
-                        {row.requester}
-                      </div>
-                    </td>
-
-                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                      <div className="font-mono text-[13px] text-foreground tabular-nums">
+                pageRows.map((row) => {
+                  const orderTotal = getOrderTotal(row);
+                  return (
+                    <tr
+                      key={row.id}
+                      onClick={() => setSelectedRow(row)}
+                      className="cursor-pointer transition-colors hover:bg-table-row-hover"
+                    >
+                      <td className="px-4 py-3.5 font-mono tabular-nums text-foreground whitespace-nowrap">
                         {row.createdAt}
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
-                        Atual.: {row.updatedAt}
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                      <div className="text-[13px] font-medium text-foreground">{row.sector}</div>
-                      <div className="mt-0.5 text-[11px] text-muted-foreground">{row.branch}</div>
-                    </td>
+                      <td className="px-4 py-3.5 text-foreground whitespace-nowrap">
+                        {row.rqCode}
+                      </td>
 
-                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                      <span
-                        className={
-                          row.destinationType === "APLICAÇÃO DIRETA"
-                            ? "inline-flex rounded-md bg-status-info-bg px-2 py-0.5 text-[11px] font-medium text-status-info-fg"
-                            : "inline-flex rounded-md bg-status-neutral-bg px-2 py-0.5 text-[11px] font-medium text-status-neutral-fg"
-                        }
-                      >
-                        {row.destinationType}
-                      </span>
-                      <div className="mt-1 font-mono text-[11px] text-muted-foreground">
+                      <td className="max-w-[340px] truncate px-4 py-3.5 text-foreground">
+                        {row.requestedProductName}
+                      </td>
+
+                      <td className="px-4 py-3.5 text-foreground whitespace-nowrap">
+                        {row.sector}
+                      </td>
+
+                      <td className="px-4 py-3.5 font-mono text-foreground whitespace-nowrap">
                         {row.destinationRef}
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className="max-w-[270px] px-4 py-3.5 align-top">
-                      <div className="text-[13px] leading-snug text-foreground">
-                        <span className="mr-1.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
-                          {row.requestedProductCode}
+                      <td className="px-4 py-3.5 font-mono text-foreground whitespace-nowrap">
+                        {row.poCode ?? "—"}
+                      </td>
+
+                      <td className="px-4 py-3.5 font-mono tabular-nums text-foreground whitespace-nowrap">
+                        <span>{row.requestedQty}</span>
+                        <span
+                          className={
+                            row.checkStatus === "partial"
+                              ? "ml-1.5 text-[11px] font-sans text-status-danger-fg"
+                              : row.checkStatus === "pending"
+                                ? "ml-1.5 text-[11px] font-sans text-muted-foreground"
+                                : "ml-1.5 text-[11px] font-sans text-status-success-fg"
+                          }
+                        >
+                          {row.checkStatus === "complete"
+                            ? "ok"
+                            : row.checkStatus === "partial"
+                              ? `(-${Math.max(0, row.requestedQty - (row.poQty ?? 0))})`
+                              : "pend."}
                         </span>
-                        <span className="font-medium">{row.requestedProductName}</span>
-                      </div>
-                      <div className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground">
-                        {formatBRL(row.requestedUnitPrice)}
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className="px-4 py-3.5 text-right align-top whitespace-nowrap">
-                      <span className="font-mono text-sm font-semibold tabular-nums text-foreground">
-                        {row.requestedQty}
-                      </span>
-                      <span className="ml-1 text-[11px] font-medium text-muted-foreground">
-                        {row.requestedUnit}
-                      </span>
-                    </td>
+                      <td className="px-4 py-3.5 font-mono tabular-nums text-foreground whitespace-nowrap">
+                        {orderTotal !== null ? formatBRL(orderTotal) : "—"}
+                      </td>
 
-                    <td className="px-4 py-3.5 align-top">
-                      <RqStatusBadge status={row.rqStatus} />
-                    </td>
-
-                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                      {row.poCode ? (
-                        <>
-                          <div className="font-mono text-[13px] font-semibold text-primary">
-                            {row.poCode}
-                          </div>
-                          <div className="mt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
-                            {row.poDate}
-                          </div>
-                        </>
-                      ) : (
-                        <span className="inline-flex rounded-full bg-status-neutral-bg px-2.5 py-0.5 text-[11px] font-medium text-status-neutral-fg">
-                          Não gerado
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="max-w-[270px] px-4 py-3.5 align-top">
-                      {row.poProductCode && row.poProductName ? (
-                        <>
-                          <div className="text-[13px] leading-snug text-foreground">
-                            <span className="mr-1.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
-                              {row.poProductCode}
-                            </span>
-                            <span className="font-medium">{row.poProductName}</span>
-                          </div>
-                          <div className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground">
-                            {formatBRL(row.poUnitPrice ?? 0)}
-                          </div>
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground/60">—</span>
-                      )}
-                    </td>
-
-                    <td className="px-4 py-3.5 text-right align-top whitespace-nowrap">
-                      {row.poQty !== null && row.poUnit ? (
-                        <>
-                          <span className="font-mono text-sm font-semibold tabular-nums text-foreground">
-                            {row.poQty}
-                          </span>
-                          <span className="ml-1 text-[11px] font-medium text-muted-foreground">
-                            {row.poUnit}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground/60">—</span>
-                      )}
-                    </td>
-
-                    <td className="px-4 py-3.5 align-top">
-                      <QuantityCheckCell row={row} />
-                    </td>
-
-                    <td className="max-w-[210px] px-4 py-3.5 align-top">
-                      {row.supplier ? (
-                        <span className="text-[13px] leading-snug text-foreground">
-                          {row.supplier}
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground/60">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedRow(row);
+                          }}
+                          className="inline-flex items-center gap-1 font-medium text-primary transition hover:underline"
+                        >
+                          Detalhes
+                          <ArrowRight className="size-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
         </div>
 
-        <footer className="flex flex-col gap-3 border-t border-border bg-table-header/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-medium text-foreground tabular-nums">
-              {rangeStart}–{rangeEnd} de {filtered.length} registros
-            </p>
-            <p className="text-[11px] text-muted-foreground">
-              Totais e exportação incluem todos os registros filtrados.
-            </p>
-          </div>
+        <footer className="flex flex-col gap-3 border-t border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {rangeStart}–{rangeEnd} de {filtered.length}
+          </p>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-card px-3 text-xs font-medium text-foreground transition hover:bg-muted disabled:pointer-events-none disabled:opacity-45"
+              className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3.5 text-xs font-medium text-foreground transition hover:bg-muted disabled:pointer-events-none disabled:opacity-45"
             >
-              <ChevronLeft className="size-3.5" />
               Anterior
             </button>
-            <span className="px-2 text-xs font-medium tabular-nums text-muted-foreground">
-              Página {safePage} de {totalPages}
-            </span>
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-card px-3 text-xs font-medium text-foreground transition hover:bg-muted disabled:pointer-events-none disabled:opacity-45"
+              className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3.5 text-xs font-medium text-foreground transition hover:bg-muted disabled:pointer-events-none disabled:opacity-45"
             >
               Próxima
-              <ChevronRight className="size-3.5" />
             </button>
           </div>
         </footer>
       </section>
+
+      {selectedRow && (
+        <RequisitionDetailDrawer row={selectedRow} onClose={() => setSelectedRow(null)} />
+      )}
     </div>
   );
 }
