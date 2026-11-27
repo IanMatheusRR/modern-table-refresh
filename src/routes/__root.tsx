@@ -81,18 +81,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Rastreabilidade — Requisições e pedidos de compra" },
+      { title: "Movimentações detalhadas — Auditoria do almoxarifado" },
       {
         name: "description",
         content:
-          "Painel de rastreabilidade ligando requisições de compra, pedidos e conferência de quantidades.",
+          "Rastreabilidade da peça, fornecedor, requisição, ordem de serviço, placa e saldos do almoxarifado.",
       },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Rastreabilidade — Requisições e pedidos de compra" },
+      { property: "og:title", content: "Movimentações detalhadas — Auditoria do almoxarifado" },
       {
         property: "og:description",
         content:
-          "Painel de rastreabilidade ligando requisições de compra, pedidos e conferência de quantidades.",
+          "Rastreabilidade da peça, fornecedor, requisição, ordem de serviço, placa e saldos do almoxarifado.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
