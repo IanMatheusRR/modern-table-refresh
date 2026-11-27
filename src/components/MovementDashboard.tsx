@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import {
+  Area,
   CartesianGrid,
   Cell,
   Line,
@@ -223,7 +224,7 @@ function CostsChart() {
         role="group"
         aria-label="Gráfico de duas linhas da evolução dos custos. Clique em um período para ver os detalhes."
       >
-        <ChartContainer config={costChartConfig} className="h-[300px] w-full min-w-[680px] aspect-auto">
+        <ChartContainer config={costChartConfig} className="h-[320px] w-full min-w-[680px] aspect-auto">
           <LineChart
             key={grouping}
             data={data}
@@ -236,7 +237,14 @@ function CostsChart() {
               }
             }}
           >
+            <defs>
+              <linearGradient id="cost-stock-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--color-stock)" stopOpacity={0.14} />
+                <stop offset="100%" stopColor="var(--color-stock)" stopOpacity={0.015} />
+              </linearGradient>
+            </defs>
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 5" />
+            <ReferenceLine y={0} stroke="var(--foreground)" strokeOpacity={0.45} strokeDasharray="5 5" />
             <XAxis
               dataKey="label"
               axisLine={false}
@@ -254,10 +262,10 @@ function CostsChart() {
               width={60}
             />
             <ChartTooltip
-              cursor={{ stroke: "var(--border)", strokeWidth: 1 }}
+              cursor={{ stroke: "var(--primary)", strokeOpacity: 0.25, strokeWidth: 1 }}
               content={
                 <ChartTooltipContent
-                  className="rounded-xl border-border bg-popover px-3 py-2.5 shadow-lg"
+                  className="rounded-xl border-primary/20 bg-accent/95 px-3 py-2.5 shadow-lg"
                   labelClassName="mb-1 text-xs font-semibold text-foreground"
                   labelFormatter={(label, payload) => {
                     const point = payload[0]?.payload as CostPoint | undefined;
@@ -272,6 +280,21 @@ function CostsChart() {
                 />
               }
             />
+            {visibleSeries.stock ? (
+              <Area
+                key="stock-fill"
+                type="linear"
+                dataKey="stock"
+                stroke="none"
+                fill="url(#cost-stock-fill)"
+                dot={false}
+                activeDot={false}
+                tooltipType="none"
+                isAnimationActive={!reducedMotion && !selectedLabel}
+                animationDuration={800}
+                animationEasing="ease-out"
+              />
+            ) : null}
             {selectedPoint ? (
               <ReferenceLine
                 key="selected-period"
@@ -284,13 +307,13 @@ function CostsChart() {
             {visibleSeries.stock ? (
               <Line
                 key="stock-line"
-                type="monotone"
+                type="linear"
                 dataKey="stock"
                 name="Saídas do estoque"
                 stroke="var(--color-stock)"
-                strokeWidth={2.5}
-                dot={{ r: 2.5, fill: "var(--color-stock)", strokeWidth: 0 }}
-                activeDot={{ r: 5, fill: "var(--color-stock)", stroke: "var(--card)", strokeWidth: 2 }}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4, fill: "var(--color-stock)", stroke: "var(--card)", strokeWidth: 2 }}
                 isAnimationActive={!reducedMotion && !selectedLabel}
                 animationDuration={800}
                 animationEasing="ease-out"
@@ -300,13 +323,13 @@ function CostsChart() {
             {visibleSeries.direct ? (
               <Line
                 key="direct-line"
-                type="monotone"
+                type="linear"
                 dataKey="direct"
                 name="Aplicações diretas"
                 stroke="var(--color-direct)"
-                strokeWidth={2.5}
-                dot={{ r: 2.5, fill: "var(--color-direct)", strokeWidth: 0 }}
-                activeDot={{ r: 5, fill: "var(--color-direct)", stroke: "var(--card)", strokeWidth: 2 }}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4, fill: "var(--color-direct)", stroke: "var(--card)", strokeWidth: 2 }}
                 isAnimationActive={!reducedMotion && !selectedLabel}
                 animationBegin={90}
                 animationDuration={800}
