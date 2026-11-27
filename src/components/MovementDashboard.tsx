@@ -1,8 +1,8 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import {
-  Area,
-  AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -26,6 +26,7 @@ import {
   TOTAL_MOVED,
   groupCosts,
   type CostGrouping,
+  type CostPoint,
   type RankingItem,
 } from "@/data/movement-dashboard";
 import { formatBRL } from "@/data/movements";
@@ -47,6 +48,14 @@ function formatCompactBRL(value: number) {
   }
   if (value >= 1_000) return `R$ ${Math.round(value / 1_000)} mil`;
   return formatBRL(value);
+}
+
+function formatAxisBRL(value: number) {
+  if (value >= 1_000_000) {
+    return `${(value / 1_000_000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi`;
+  }
+  if (value >= 1_000) return `${Math.round(value / 1_000)} mil`;
+  return value.toLocaleString("pt-BR");
 }
 
 function DashboardCard({
@@ -98,23 +107,57 @@ function CostTooltipValue({
   );
 }
 
+function useReducedMotion() {
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setReducedMotion(mediaQuery.matches);
+
+    updatePreference();
+    mediaQuery.addEventListener("change", updatePreference);
+    return () => mediaQuery.removeEventListener("change", updatePreference);
+  }, []);
+
+  return reducedMotion;
+}
+
 function CostsChart() {
   const [grouping, setGrouping] = useState<CostGrouping>("day");
+  const [visibleSeries, setVisibleSeries] = useState({ stock: true, direct: true });
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
+  const reducedMotion = useReducedMotion();
   const data = useMemo(() => groupCosts(DAILY_COSTS, grouping), [grouping]);
+
+  const pointTotal = (point: CostPoint) =>
+    (visibleSeries.stock ? point.stock : 0) + (visibleSeries.direct ? point.direct : 0);
+  const totalCost = data.reduce((total, point) => total + pointTotal(point), 0);
+  const peak = data.reduce((highest, point) =>
+    pointTotal(point) > pointTotal(highest) ? point : highest,
+  );
+  const selectedPoint = data.find((point) => point.label === selectedLabel);
+  const periodLabel = grouping === "day" ? "dia" : grouping === "week" ? "semana" : "mês";
+
+  const toggleSeries = (series: keyof typeof visibleSeries) => {
+    setVisibleSeries((current) => ({ ...current, [series]: !current[series] }));
+  };
 
   return (
     <DashboardCard
       eyebrow="Manutenção interna e externa"
       title="Evolução dos custos"
-      description="Compare saídas do estoque e aplicações diretas ao longo do período."
+      description="Passe o mouse ou toque em uma barra para inspecionar e fixar os valores."
       action={
         <label className="shrink-0">
           <span className="sr-only">Agrupar custos por</span>
           <select
             aria-label="Agrupar custos por"
             value={grouping}
-            onChange={(event) => setGrouping(event.target.value as CostGrouping)}
-            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground outline-hidden focus:border-primary focus:ring-3 focus:ring-primary/10"
+            onChange={(event) => {
+              setGrouping(event.target.value as CostGrouping);
+              setSelectedLabel(null);
+            }}
+            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground outline-hidden transition-colors focus:border-primary focus:ring-3 focus:ring-primary/10"
           >
             <option value="day">Por dia</option>
             <option value="week">Por semana</option>
@@ -123,21 +166,77 @@ function CostsChart() {
         </label>
       }
     >
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 px-5 sm:px-6">
-        <span className="inline-flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
-          <span className="h-2 w-2 rounded-full bg-primary" /> Saídas do estoque
-        </span>
-        <span className="inline-flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
-          <span className="h-2 w-2 rounded-full bg-status-info-fg" /> Aplicações diretas
-        </span>
+      <div className="mx-5 mt-5 grid grid-cols-3 divide-x divide-border border-y border-border py-3 sm:mx-6">
+        <div className="min-w-0 pr-3">
+          <p className="text-[10px] font-medium text-muted-foreground">Total no período</p>
+          <p className="mt-1 truncate text-sm font-bold tabular-nums text-foreground" title={formatBRL(totalCost)}>
+            {formatCompactBRL(totalCost)}
+          </p>
+        </div>
+        <div className="min-w-0 px-3">
+          <p className="text-[10px] font-medium text-muted-foreground">Maior custo · {peak.label}</p>
+          <p
+            className="mt-1 truncate text-sm font-bold tabular-nums text-primary"
+            title={formatBRL(pointTotal(peak))}
+          >
+            {formatCompactBRL(pointTotal(peak))}
+          </p>
+        </div>
+        <div className="min-w-0 pl-3">
+          <p className="text-[10px] font-medium text-muted-foreground">Média por {periodLabel}</p>
+          <p
+            className="mt-1 truncate text-sm font-bold tabular-nums text-foreground"
+            title={formatBRL(totalCost / data.length)}
+          >
+            {formatCompactBRL(totalCost / data.length)}
+          </p>
+        </div>
       </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2 px-5 sm:px-6">
+        <button
+          type="button"
+          aria-pressed={visibleSeries.stock}
+          aria-label="Exibir saídas do estoque"
+          disabled={visibleSeries.stock && !visibleSeries.direct}
+          onClick={() => toggleSeries("stock")}
+          className="inline-flex h-8 items-center gap-2 rounded-lg border border-input bg-card px-3 text-[11px] font-medium text-foreground shadow-2xs transition-all hover:border-primary/40 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-100 aria-pressed=false:text-muted-foreground aria-pressed=false:opacity-50 aria-pressed=false:shadow-none"
+        >
+          <span className="h-2.5 w-2.5 rounded-[3px] bg-primary" /> Saídas do estoque
+        </button>
+        <button
+          type="button"
+          aria-pressed={visibleSeries.direct}
+          aria-label="Exibir aplicações diretas"
+          disabled={visibleSeries.direct && !visibleSeries.stock}
+          onClick={() => toggleSeries("direct")}
+          className="inline-flex h-8 items-center gap-2 rounded-lg border border-input bg-card px-3 text-[11px] font-medium text-foreground shadow-2xs transition-all hover:border-status-info-fg/40 hover:bg-status-info-bg disabled:cursor-not-allowed disabled:opacity-100 aria-pressed=false:text-muted-foreground aria-pressed=false:opacity-50 aria-pressed=false:shadow-none"
+        >
+          <span className="h-2.5 w-2.5 rounded-[3px] bg-status-info-fg" /> Aplicações diretas
+        </button>
+        <span className="ml-auto text-[10px] text-muted-foreground">Clique para comparar</span>
+      </div>
+
       <div
-        className="px-3 pt-2 pb-4 sm:px-4"
-        role="img"
-        aria-label="Gráfico da evolução dos custos de saídas do estoque e aplicações diretas"
+        className="overflow-x-auto px-3 pt-2 pb-1 sm:px-4"
+        role="group"
+        aria-label="Gráfico de barras da evolução dos custos. Clique em um período para ver os detalhes."
       >
-        <ChartContainer config={costChartConfig} className="h-[270px] w-full aspect-auto">
-          <AreaChart data={data} margin={{ top: 16, right: 12, left: 4, bottom: 0 }}>
+        <ChartContainer config={costChartConfig} className="h-[300px] w-full min-w-[680px] aspect-auto">
+          <BarChart
+            key={grouping}
+            data={data}
+            margin={{ top: 16, right: 12, left: 4, bottom: 0 }}
+            barGap={4}
+            barCategoryGap="28%"
+            accessibilityLayer
+            onClick={(chartState) => {
+              const label = chartState?.activeLabel;
+              if (typeof label === "string") {
+                setSelectedLabel((current) => (current === label ? null : label));
+              }
+            }}
+          >
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 5" />
             <XAxis
               dataKey="label"
@@ -145,49 +244,121 @@ function CostsChart() {
               tickLine={false}
               tickMargin={12}
               fontSize={10}
-              minTickGap={28}
+              minTickGap={18}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tickFormatter={(value: number) => formatCompactBRL(value)}
+              tickFormatter={(value: number) => formatAxisBRL(value)}
               fontSize={10}
-              width={66}
+              width={60}
             />
             <ChartTooltip
-              cursor={{ stroke: "var(--border)", strokeWidth: 1 }}
+              cursor={{ fill: "var(--muted)", fillOpacity: 0.55 }}
               content={
                 <ChartTooltipContent
                   className="rounded-xl border-border bg-popover px-3 py-2.5 shadow-lg"
                   labelClassName="mb-1 text-xs font-semibold text-foreground"
+                  labelFormatter={(label, payload) => {
+                    const point = payload[0]?.payload as CostPoint | undefined;
+                    return (
+                      <div className="flex min-w-[210px] items-center justify-between gap-5 border-b border-border pb-2">
+                        <span>{label}</span>
+                        {point ? <span className="tabular-nums">Total · {formatBRL(pointTotal(point))}</span> : null}
+                      </div>
+                    );
+                  }}
                   formatter={(value, name) => <CostTooltipValue name={name} value={value} />}
                 />
               }
             />
-            <Area
-              type="monotone"
-              dataKey="stock"
-              name="Saídas do estoque"
-              stroke="var(--color-stock)"
-              strokeWidth={2.25}
-              fill="var(--color-stock)"
-              fillOpacity={0.07}
-              dot={false}
-              activeDot={{ r: 4, strokeWidth: 2, fill: "var(--card)", stroke: "var(--color-stock)" }}
-            />
-            <Area
-              type="monotone"
-              dataKey="direct"
-              name="Aplicações diretas"
-              stroke="var(--color-direct)"
-              strokeWidth={2}
-              fill="var(--color-direct)"
-              fillOpacity={0.025}
-              dot={false}
-              activeDot={{ r: 4, strokeWidth: 2, fill: "var(--card)", stroke: "var(--color-direct)" }}
-            />
-          </AreaChart>
+            {visibleSeries.stock ? (
+              <Bar
+                dataKey="stock"
+                name="Saídas do estoque"
+                fill="var(--color-stock)"
+                radius={[4, 4, 0, 0]}
+                maxBarSize={18}
+                isAnimationActive={!reducedMotion}
+                animationDuration={700}
+                animationEasing="ease-out"
+              >
+                {data.map((point) => (
+                  <Cell
+                    key={point.isoDate}
+                    cursor="pointer"
+                    fillOpacity={!selectedLabel || selectedLabel === point.label ? 0.92 : 0.25}
+                  />
+                ))}
+              </Bar>
+            ) : null}
+            {visibleSeries.direct ? (
+              <Bar
+                dataKey="direct"
+                name="Aplicações diretas"
+                fill="var(--color-direct)"
+                radius={[4, 4, 0, 0]}
+                maxBarSize={18}
+                isAnimationActive={!reducedMotion}
+                animationBegin={90}
+                animationDuration={700}
+                animationEasing="ease-out"
+              >
+                {data.map((point) => (
+                  <Cell
+                    key={point.isoDate}
+                    cursor="pointer"
+                    fillOpacity={!selectedLabel || selectedLabel === point.label ? 0.92 : 0.25}
+                  />
+                ))}
+              </Bar>
+            ) : null}
+          </BarChart>
         </ChartContainer>
+      </div>
+      <p className="px-5 pt-1 text-[10px] text-muted-foreground sm:hidden">
+        Arraste o gráfico para o lado para ver todos os períodos.
+      </p>
+
+      <div className="mx-5 mt-2 mb-5 min-h-[72px] sm:mx-6" aria-live="polite">
+        {selectedPoint ? (
+          <div className="rounded-xl border border-primary/20 bg-accent/50 px-4 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[11px] font-semibold text-foreground">
+                Período selecionado · <span className="text-primary">{selectedPoint.label}</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => setSelectedLabel(null)}
+                className="rounded-md px-2 py-1 text-[10px] font-semibold text-primary transition-colors hover:bg-accent"
+              >
+                Limpar seleção
+              </button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+              {visibleSeries.stock ? (
+                <p className="text-[11px] text-muted-foreground">
+                  Estoque <strong className="ml-1.5 tabular-nums text-primary">{formatBRL(selectedPoint.stock)}</strong>
+                </p>
+              ) : null}
+              {visibleSeries.direct ? (
+                <p className="text-[11px] text-muted-foreground">
+                  Aplicações diretas{" "}
+                  <strong className="ml-1.5 tabular-nums text-status-info-fg">
+                    {formatBRL(selectedPoint.direct)}
+                  </strong>
+                </p>
+              ) : null}
+              <p className="text-[11px] text-muted-foreground">
+                Total <strong className="ml-1.5 tabular-nums text-foreground">{formatBRL(pointTotal(selectedPoint))}</strong>
+              </p>
+            </div>
+          </div>
+        ) : (
+          <p className="flex h-full min-h-[72px] items-center text-[11px] text-muted-foreground">
+            Selecione uma barra para manter os valores do período visíveis aqui.
+          </p>
+        )}
       </div>
     </DashboardCard>
   );
