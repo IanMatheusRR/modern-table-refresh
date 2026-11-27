@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import {
-  Bar,
-  BarChart,
   CartesianGrid,
   Cell,
+  Line,
+  LineChart,
   Pie,
   PieChart,
+  ReferenceLine,
   XAxis,
   YAxis,
 } from "recharts";
@@ -146,7 +147,7 @@ function CostsChart() {
     <DashboardCard
       eyebrow="Manutenção interna e externa"
       title="Evolução dos custos"
-      description="Passe o mouse ou toque em uma barra para inspecionar e fixar os valores."
+      description="Passe o mouse ou toque em um ponto para inspecionar e fixar os valores."
       action={
         <label className="shrink-0">
           <span className="sr-only">Agrupar custos por</span>
@@ -202,7 +203,7 @@ function CostsChart() {
           onClick={() => toggleSeries("stock")}
           className="inline-flex h-8 items-center gap-2 rounded-lg border border-input bg-card px-3 text-[11px] font-medium text-foreground shadow-2xs transition-all hover:border-primary/40 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-100 aria-pressed=false:text-muted-foreground aria-pressed=false:opacity-50 aria-pressed=false:shadow-none"
         >
-          <span className="h-2.5 w-2.5 rounded-[3px] bg-primary" /> Saídas do estoque
+          <span className="h-0.5 w-4 rounded-full bg-primary" /> Saídas do estoque
         </button>
         <button
           type="button"
@@ -212,7 +213,7 @@ function CostsChart() {
           onClick={() => toggleSeries("direct")}
           className="inline-flex h-8 items-center gap-2 rounded-lg border border-input bg-card px-3 text-[11px] font-medium text-foreground shadow-2xs transition-all hover:border-status-info-fg/40 hover:bg-status-info-bg disabled:cursor-not-allowed disabled:opacity-100 aria-pressed=false:text-muted-foreground aria-pressed=false:opacity-50 aria-pressed=false:shadow-none"
         >
-          <span className="h-2.5 w-2.5 rounded-[3px] bg-status-info-fg" /> Aplicações diretas
+          <span className="h-0.5 w-4 rounded-full bg-status-info-fg" /> Aplicações diretas
         </button>
         <span className="ml-auto text-[10px] text-muted-foreground">Clique para comparar</span>
       </div>
@@ -220,15 +221,13 @@ function CostsChart() {
       <div
         className="overflow-x-auto px-3 pt-2 pb-1 sm:px-4"
         role="group"
-        aria-label="Gráfico de barras da evolução dos custos. Clique em um período para ver os detalhes."
+        aria-label="Gráfico de duas linhas da evolução dos custos. Clique em um período para ver os detalhes."
       >
         <ChartContainer config={costChartConfig} className="h-[300px] w-full min-w-[680px] aspect-auto">
-          <BarChart
+          <LineChart
             key={grouping}
             data={data}
-            margin={{ top: 16, right: 12, left: 4, bottom: 0 }}
-            barGap={4}
-            barCategoryGap="28%"
+            margin={{ top: 16, right: 16, left: 4, bottom: 0 }}
             accessibilityLayer
             onClick={(chartState) => {
               const label = chartState?.activeLabel;
@@ -245,6 +244,7 @@ function CostsChart() {
               tickMargin={12}
               fontSize={10}
               minTickGap={18}
+              padding={{ left: 12, right: 12 }}
             />
             <YAxis
               axisLine={false}
@@ -254,7 +254,7 @@ function CostsChart() {
               width={60}
             />
             <ChartTooltip
-              cursor={{ fill: "var(--muted)", fillOpacity: 0.55 }}
+              cursor={{ stroke: "var(--border)", strokeWidth: 1 }}
               content={
                 <ChartTooltipContent
                   className="rounded-xl border-border bg-popover px-3 py-2.5 shadow-lg"
@@ -272,48 +272,49 @@ function CostsChart() {
                 />
               }
             />
+            {selectedPoint ? (
+              <ReferenceLine
+                key="selected-period"
+                x={selectedPoint.label}
+                stroke="var(--primary)"
+                strokeOpacity={0.35}
+                strokeDasharray="4 4"
+              />
+            ) : null}
             {visibleSeries.stock ? (
-              <Bar
+              <Line
+                key="stock-line"
+                type="monotone"
                 dataKey="stock"
                 name="Saídas do estoque"
-                fill="var(--color-stock)"
-                radius={[4, 4, 0, 0]}
-                maxBarSize={18}
-                isAnimationActive={!reducedMotion}
-                animationDuration={700}
+                stroke="var(--color-stock)"
+                strokeWidth={2.5}
+                dot={{ r: 2.5, fill: "var(--color-stock)", strokeWidth: 0 }}
+                activeDot={{ r: 5, fill: "var(--color-stock)", stroke: "var(--card)", strokeWidth: 2 }}
+                isAnimationActive={!reducedMotion && !selectedLabel}
+                animationDuration={800}
                 animationEasing="ease-out"
-              >
-                {data.map((point) => (
-                  <Cell
-                    key={point.isoDate}
-                    cursor="pointer"
-                    fillOpacity={!selectedLabel || selectedLabel === point.label ? 0.92 : 0.25}
-                  />
-                ))}
-              </Bar>
+                className="cursor-pointer"
+              />
             ) : null}
             {visibleSeries.direct ? (
-              <Bar
+              <Line
+                key="direct-line"
+                type="monotone"
                 dataKey="direct"
                 name="Aplicações diretas"
-                fill="var(--color-direct)"
-                radius={[4, 4, 0, 0]}
-                maxBarSize={18}
-                isAnimationActive={!reducedMotion}
+                stroke="var(--color-direct)"
+                strokeWidth={2.5}
+                dot={{ r: 2.5, fill: "var(--color-direct)", strokeWidth: 0 }}
+                activeDot={{ r: 5, fill: "var(--color-direct)", stroke: "var(--card)", strokeWidth: 2 }}
+                isAnimationActive={!reducedMotion && !selectedLabel}
                 animationBegin={90}
-                animationDuration={700}
+                animationDuration={800}
                 animationEasing="ease-out"
-              >
-                {data.map((point) => (
-                  <Cell
-                    key={point.isoDate}
-                    cursor="pointer"
-                    fillOpacity={!selectedLabel || selectedLabel === point.label ? 0.92 : 0.25}
-                  />
-                ))}
-              </Bar>
+                className="cursor-pointer"
+              />
             ) : null}
-          </BarChart>
+          </LineChart>
         </ChartContainer>
       </div>
       <p className="px-5 pt-1 text-[10px] text-muted-foreground sm:hidden">
@@ -356,7 +357,7 @@ function CostsChart() {
           </div>
         ) : (
           <p className="flex h-full min-h-[72px] items-center text-[11px] text-muted-foreground">
-            Selecione uma barra para manter os valores do período visíveis aqui.
+            Selecione um ponto para manter os valores do período visíveis aqui.
           </p>
         )}
       </div>
