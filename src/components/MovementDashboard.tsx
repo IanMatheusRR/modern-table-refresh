@@ -32,6 +32,7 @@ import {
   type RankingItem,
 } from "@/data/movement-dashboard";
 import { formatBRL } from "@/data/movements";
+import { PeriodFiltersCard } from "@/components/PeriodFiltersCard";
 
 const costChartConfig = {
   stock: { label: "Saídas do estoque", color: "var(--primary)" },
@@ -598,6 +599,8 @@ export function MovementDashboard() {
             <p className="mt-1 text-lg font-bold tabular-nums text-primary">{formatBRL(TOTAL_MOVED)}</p>
           </div>
         </header>
+
+        <PeriodFiltersCard />
 
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1.65fr)_minmax(340px,1fr)]">
           <CostsChart />
