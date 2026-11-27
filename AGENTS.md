@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep movement details in a dedicated presentation component using the shared dialog primitive and semantic color tokens; this isolates the detail layout and provides focus containment and dismissal behavior.

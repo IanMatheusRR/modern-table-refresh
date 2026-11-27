@@ -88,6 +88,10 @@
   --color-table-header-foreground: var(--table-header-foreground);
   --color-table-row-alt: var(--table-row-alt);
   --color-table-row-hover: var(--table-row-hover);
+  --color-detail-banner: var(--detail-banner);
+  --color-detail-banner-foreground: var(--detail-banner-foreground);
+  --color-detail-warm-bg: var(--detail-warm-bg);
+  --color-detail-warm-fg: var(--detail-warm-fg);
 }
 
 :root {
@@ -140,6 +144,10 @@
   --table-header-foreground: oklch(0.98 0.005 162);
   --table-row-alt: oklch(0.985 0.006 158);
   --table-row-hover: oklch(0.965 0.012 158);
+  --detail-banner: oklch(0.43 0.105 163);
+  --detail-banner-foreground: oklch(0.99 0.005 163);
+  --detail-warm-bg: oklch(0.96 0.065 85);
+  --detail-warm-fg: oklch(0.43 0.095 65);
 }
 
 .dark {
@@ -192,6 +200,10 @@
   --table-header-foreground: oklch(0.98 0.005 162);
   --table-row-alt: oklch(0.19 0.035 264.695);
   --table-row-hover: oklch(0.24 0.04 264.695);
+  --detail-banner: oklch(0.35 0.085 163);
+  --detail-banner-foreground: oklch(0.98 0.01 163);
+  --detail-warm-bg: oklch(0.3 0.045 85);
+  --detail-warm-fg: oklch(0.88 0.1 85);
 }
 
 @layer base {

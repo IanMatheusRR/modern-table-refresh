@@ -1,17 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { MOVEMENT_ROWS, formatBRL, matchesSearch, type MovementRow } from "@/data/movements";
 
-const PAGE_SIZE = 6;
+import { MovementDetailDrawer } from "@/components/MovementDetailDrawer";
 
-function DetailField({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="border-b border-border/70 py-3">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-sm text-foreground">{value}</div>
-    </div>
-  );
-}
+const PAGE_SIZE = 6;
 
 function MovementBadge({ type }: { type: MovementRow["movementType"] }) {
   const direct = type === "Aplicação direta";
@@ -55,101 +48,6 @@ function FinancialBalance({ row }: { row: MovementRow }) {
       <div className="mt-0.5 text-xs font-semibold text-primary">
         {formatBRL(row.financialCurrent)} atual
       </div>
-    </div>
-  );
-}
-
-function MovementDetailDrawer({ row, onClose }: { row: MovementRow; onClose: () => void }) {
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
-
-  const physicalBalance =
-    row.physicalCurrent === null
-      ? "Não movimenta estoque"
-      : `${row.physicalPrevious} anterior · ${row.physicalCurrent} atual`;
-  const financialBalance =
-    row.financialCurrent === null || row.financialPrevious === null
-      ? "—"
-      : `${formatBRL(row.financialPrevious)} anterior · ${formatBRL(row.financialCurrent)} atual`;
-
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div
-        className="fixed inset-0 bg-foreground/25 backdrop-blur-[1px]"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Detalhes de ${row.rqCode}`}
-        className="relative z-10 flex h-full w-full max-w-[540px] flex-col bg-card shadow-2xl"
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-[0.12em] text-primary uppercase">
-              Auditoria do almoxarifado
-            </p>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
-              {row.rqCode} · {row.plate}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{row.productName}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar detalhes"
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-input text-foreground transition hover:bg-accent"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-6 py-4">
-          <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-            <DetailField label="Validação" value={row.validation} />
-            <DetailField label="Movimento" value={row.movementType} />
-            <DetailField label="Lançamento do custo" value={row.launchedAt} />
-            <DetailField label="Ação" value={row.costAction} />
-            <DetailField label="Documento" value={row.documentDate ?? "—"} />
-            <DetailField label="Registro" value={row.register} />
-            <DetailField label="Requisição" value={row.rqCode} />
-            <DetailField label="Ordem de serviço" value={row.osCode} />
-            <DetailField label="Nota fiscal" value={row.invoice ?? "—"} />
-            <DetailField label="Classificação" value={row.classification} />
-            <DetailField label="Placa" value={row.plate} />
-            <DetailField label="Filial" value={row.branch} />
-            <DetailField label="Produto" value={`${row.productCode} · ${row.productName}`} />
-            <DetailField label="Grupo" value={row.productGroup} />
-            <DetailField label="Quantidade" value={String(row.quantity)} />
-            <DetailField label="Valor unitário" value={formatBRL(row.unitValue)} />
-            <DetailField label="Valor total" value={formatBRL(row.totalValue)} />
-            <DetailField
-              label="Fornecedor"
-              value={row.supplier ? `${row.supplier.code} · ${row.supplier.name}` : "—"}
-            />
-            <DetailField label="CNPJ" value={row.supplier?.taxId ?? "—"} />
-            <DetailField label="Saldo físico" value={physicalBalance} />
-            <DetailField label="Saldo financeiro" value={financialBalance} />
-            <DetailField label="Observação" value={row.observation ?? "—"} />
-          </div>
-        </div>
-
-        <div className="flex justify-end border-t border-border px-6 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
-          >
-            Concluir consulta
-          </button>
-        </div>
-      </aside>
     </div>
   );
 }
