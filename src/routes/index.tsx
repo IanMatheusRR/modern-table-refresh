@@ -1,21 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MovementDashboard } from "@/components/MovementDashboard";
-import { MovementsTable } from "@/components/MovementsTable";
+import { MaintenanceDashboard } from "@/components/MaintenanceDashboard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Painel de movimentações — Auditoria do almoxarifado" },
+      { title: "Visão operacional — Ordens de serviço e frota" },
       {
         name: "description",
         content:
-          "Indicadores de custos, rankings e rastreabilidade das movimentações do almoxarifado.",
+          "Acompanhe ordens de serviço abertas, prazos, atrasos e veículos da filial em uma visão operacional.",
       },
-      { property: "og:title", content: "Painel de movimentações — Auditoria do almoxarifado" },
+      { property: "og:title", content: "Visão operacional — Ordens de serviço e frota" },
       {
         property: "og:description",
         content:
-          "Indicadores de custos, rankings e rastreabilidade das movimentações do almoxarifado.",
+          "Acompanhe ordens de serviço abertas, prazos, atrasos e veículos da filial em uma visão operacional.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -25,10 +24,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return (
-    <>
-      <MovementDashboard />
-      <MovementsTable />
-    </>
-  );
+  return <MaintenanceDashboard />;
 }
