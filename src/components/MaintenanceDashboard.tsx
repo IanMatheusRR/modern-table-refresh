@@ -1,4 +1,5 @@
 import { useState, type ComponentType, type SVGProps } from "react";
+import { Button } from "@/components/ui/button";
 import {
   CalendarClock,
   Check,
@@ -112,7 +113,7 @@ const toneClasses = {
 };
 
 const fieldClass =
-  "h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-medium text-foreground outline-hidden transition-colors hover:border-primary/35 focus:border-primary focus:bg-card focus:ring-3 focus:ring-primary/10";
+  "h-9 w-full rounded-md border border-input bg-background px-3.5 text-sm font-medium text-foreground outline-hidden transition-colors hover:border-primary/35 focus:border-primary focus:bg-card focus:ring-3 focus:ring-primary/10";
 
 function MetricCard({ metric }: { metric: (typeof ORDER_METRICS)[number] }) {
   const IconComponent = metric.icon;
@@ -206,7 +207,7 @@ export function MaintenanceDashboard() {
               setApplied(true);
             }}
           >
-            <div className="flex flex-col gap-3 px-5 pt-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+            <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
               <div>
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="size-4 text-primary" aria-hidden="true" />
@@ -214,9 +215,6 @@ export function MaintenanceDashboard() {
                     Filtros operacionais
                   </h2>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Combine os filtros para conferir as OS e os veículos da seleção.
-                </p>
               </div>
               {activeCount > 0 ? (
                 <span className="w-fit rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold text-accent-foreground">
@@ -225,10 +223,10 @@ export function MaintenanceDashboard() {
               ) : null}
             </div>
 
-            <div className="grid gap-4 px-5 pt-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-3 px-4 pt-3 sm:grid-cols-2 sm:px-5 lg:grid-cols-5">
               {FILTER_FIELDS.map((field) => (
                 <label key={field.key} className="block min-w-0">
-                  <span className="mb-2 block text-[11px] font-semibold text-foreground">{field.label}</span>
+                  <span className="mb-1.5 block text-[11px] font-semibold text-foreground">{field.label}</span>
                   <select
                     value={filters[field.key]}
                     onChange={(event) => {
@@ -247,7 +245,7 @@ export function MaintenanceDashboard() {
               ))}
 
               <label className="block min-w-0 sm:col-span-2 lg:col-span-1">
-                <span className="mb-2 block text-[11px] font-semibold text-foreground">Placa do veículo</span>
+                <span className="mb-1.5 block text-[11px] font-semibold text-foreground">Placa do veículo</span>
                 <span className="relative block">
                   <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
                   <input
@@ -264,54 +262,50 @@ export function MaintenanceDashboard() {
               </label>
             </div>
 
-            <div className="mx-5 mt-5 border-t border-border/80 sm:mx-6">
-              <button
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 aria-expanded={helpOpen}
                 aria-controls="filter-help"
+                aria-label="Como funcionam os filtros"
+                title="Como funcionam os filtros"
                 onClick={() => setHelpOpen((current) => !current)}
-                className="inline-flex h-11 items-center gap-2 text-xs font-semibold text-primary transition-colors hover:text-primary/80"
+                className="gap-1.5 px-2 text-muted-foreground"
               >
                 <CircleHelp className="size-3.5" aria-hidden="true" />
-                Como funcionam os filtros
+                Ajuda
                 <ChevronDown className={`size-3.5 transition-transform duration-200 ${helpOpen ? "rotate-180" : ""}`} />
-              </button>
-              {helpOpen ? (
-                <div id="filter-help" className="mb-4 max-w-3xl rounded-xl bg-muted/60 px-4 py-3 text-xs leading-relaxed text-muted-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0">
-                  Os filtros são combinados. Ao aplicar, a seleção considera todos os campos preenchidos e a placa informada.
-                </div>
-              ) : null}
-            </div>
-
-            <div className="flex flex-col-reverse gap-3 px-5 pb-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-6">
-              <p className="min-h-4 text-[11px] text-muted-foreground" aria-live="polite">
-                {applied ? (
-                  <span className="inline-flex items-center gap-1.5 font-medium text-status-success-fg">
-                    <Check className="size-3.5" /> Seleção atualizada com os filtros escolhidos.
-                  </span>
-                ) : (
-                  "Selecione os critérios e aplique para atualizar a visão."
-                )}
-              </p>
-              <div className="flex items-center justify-end gap-2">
-                <button
+              </Button>
+              <div className="ml-auto flex items-center gap-2">
+                <span aria-live="polite" className="text-[11px] font-medium text-status-success-fg">
+                  {applied ? <Check className="size-4" aria-label="Seleção atualizada" /> : null}
+                </span>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={clearFilters}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-input bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
                 >
                   <RotateCcw className="size-3.5" /> Limpar filtros
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-2xs transition-colors hover:bg-primary/90"
+                  size="sm"
                 >
                   Aplicar filtros
-                </button>
+                </Button>
               </div>
             </div>
+            {helpOpen ? (
+              <div id="filter-help" className="mx-4 mb-3 rounded-md bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground sm:mx-5">
+                Os filtros são combinados. Ao aplicar, a seleção considera todos os campos preenchidos e a placa informada.
+              </div>
+            ) : null}
           </form>
 
-          <div className="grid grid-cols-3 divide-x divide-border border-t border-border bg-muted/20 px-2 py-4 sm:px-6">
+          <div className="grid grid-cols-3 divide-x divide-border border-t border-border bg-muted/20 px-2 py-2.5 sm:px-5">
             {FLEET_SUMMARY.map((item) => {
               const FleetIcon = item.icon;
               return (
