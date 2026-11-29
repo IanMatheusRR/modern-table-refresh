@@ -121,6 +121,131 @@ export const TOP_ITEMS: RankingItem[] = [
   },
 ];
 
+export interface OutsideRadiusOrder {
+  plate: string;
+  state: string;
+  serviceOrder: string;
+  serviceType: "Interna";
+  vehicleType: "Carreta" | "Cavalo";
+  relatedPlate: string;
+  distance: number;
+  description: string;
+  lastPosition: string;
+  openedAt: string | null;
+}
+
+export const OUTSIDE_RADIUS_ORDERS: OutsideRadiusOrder[] = [
+  {
+    plate: "SGG2F95",
+    state: "PR",
+    serviceOrder: "42889",
+    serviceType: "Interna",
+    vehicleType: "Carreta",
+    relatedPlate: "SJU4D87",
+    distance: 1126.1,
+    description:
+      "VAZAMENTO DE AR // VERIF. LONA DE FREIO // VERIF. FAIXA REFLETIVA // LANTERNA TRASEIRA — PROBLEMA DE REQUISIÇÃO",
+    lastPosition: "28/11/2026 às 23:42",
+    openedAt: null,
+  },
+  {
+    plate: "SGG2F94",
+    state: "MG",
+    serviceOrder: "42965",
+    serviceType: "Interna",
+    vehicleType: "Carreta",
+    relatedPlate: "RQT2A04",
+    distance: 641.1,
+    description: "VERIF. PARALAMA L.D 1 E 2 EIXO — PROBLEMA DE REQUISIÇÃO",
+    lastPosition: "28/11/2026 às 23:42",
+    openedAt: null,
+  },
+  {
+    plate: "RQR4J71",
+    state: "ES",
+    serviceOrder: "42931",
+    serviceType: "Interna",
+    vehicleType: "Carreta",
+    relatedPlate: "RDC1F43",
+    distance: 59.1,
+    description: "ELÉTRICA GERAL — PROBLEMA DE REQUISIÇÃO E FALTA DE SALDO",
+    lastPosition: "28/11/2026 às 23:42",
+    openedAt: null,
+  },
+  {
+    plate: "RQM3A30",
+    state: "SP",
+    serviceOrder: "41696",
+    serviceType: "Interna",
+    vehicleType: "Cavalo",
+    relatedPlate: "RQM3A30",
+    distance: 42.8,
+    description: "REVISÃO DO SISTEMA DE FREIOS E SUBSTITUIÇÃO DE COMPONENTES",
+    lastPosition: "28/11/2026 às 23:38",
+    openedAt: "27/11/2026 às 08:15",
+  },
+  {
+    plate: "SGE4I60",
+    state: "RJ",
+    serviceOrder: "40994",
+    serviceType: "Interna",
+    vehicleType: "Carreta",
+    relatedPlate: "STU2B18",
+    distance: 31.6,
+    description: "VERIFICAÇÃO DE LANTERNAGEM E FAIXAS REFLETIVAS",
+    lastPosition: "28/11/2026 às 23:35",
+    openedAt: "26/11/2026 às 14:20",
+  },
+  {
+    plate: "SGF7H68",
+    state: "BA",
+    serviceOrder: "40924",
+    serviceType: "Interna",
+    vehicleType: "Cavalo",
+    relatedPlate: "SGF7H68",
+    distance: 24.2,
+    description: "MANUTENÇÃO CORRETIVA NO SISTEMA ELÉTRICO",
+    lastPosition: "28/11/2026 às 23:31",
+    openedAt: "26/11/2026 às 09:05",
+  },
+  {
+    plate: "SFW0H59",
+    state: "PE",
+    serviceOrder: "41888",
+    serviceType: "Interna",
+    vehicleType: "Carreta",
+    relatedPlate: "QWE8D22",
+    distance: 18.7,
+    description: "INSPEÇÃO DE PNEUS, SUSPENSÃO E LONAS DE FREIO",
+    lastPosition: "28/11/2026 às 23:28",
+    openedAt: "25/11/2026 às 16:40",
+  },
+  {
+    plate: "RQM4D96",
+    state: "CE",
+    serviceOrder: "41738",
+    serviceType: "Interna",
+    vehicleType: "Cavalo",
+    relatedPlate: "RQM4D96",
+    distance: 12.4,
+    description: "VERIFICAÇÃO DE VAZAMENTO DE AR E REPARO NA TUBULAÇÃO",
+    lastPosition: "28/11/2026 às 23:19",
+    openedAt: "25/11/2026 às 11:10",
+  },
+  {
+    plate: "SFX0E40",
+    state: "GO",
+    serviceOrder: "42402",
+    serviceType: "Interna",
+    vehicleType: "Carreta",
+    relatedPlate: "RTY6C91",
+    distance: 8.3,
+    description: "REPARO NA LANTERNA TRASEIRA E REVISÃO DA INSTALAÇÃO",
+    lastPosition: "28/11/2026 às 23:12",
+    openedAt: "24/11/2026 às 10:30",
+  },
+];
+
 export const TOTAL_MOVED = 3470245.21;
 
 const stockMoved = DAILY_COSTS.reduce((total, point) => total + point.stock, 0);

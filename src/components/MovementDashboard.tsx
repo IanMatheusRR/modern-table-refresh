@@ -33,6 +33,7 @@ import {
 } from "@/data/movement-dashboard";
 import { formatBRL } from "@/data/movements";
 import { PeriodFiltersCard } from "@/components/PeriodFiltersCard";
+import { OutsideRadiusCard } from "@/components/OutsideRadiusCard";
 
 const costChartConfig = {
   stock: { label: "Saídas do estoque", color: "var(--primary)" },
@@ -609,6 +610,10 @@ export function MovementDashboard() {
 
         <div className="mt-3">
           <ServiceOrdersCard />
+        </div>
+
+        <div className="mt-3">
+          <OutsideRadiusCard />
         </div>
 
         <div className="mt-3 grid items-start gap-3 xl:grid-cols-2">
