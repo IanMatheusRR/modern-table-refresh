@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, Building2, Check, CircleCheck, Clock3, FileText, Package, Truck, Warehouse, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,12 +25,32 @@ function Section({ title, icon, children }: { title: string; icon: ReactNode; ch
   );
 }
 
-export function MovementDetailDrawer({ row, onClose }: { row: MovementRow; onClose: () => void }) {
+export function MovementDetailDrawer({
+  row: selectedRow,
+  onClose,
+}: {
+  row: MovementRow | null;
+  onClose: () => void;
+}) {
+  const [cachedRow, setCachedRow] = useState(selectedRow);
+
+  useEffect(() => {
+    if (selectedRow) setCachedRow(selectedRow);
+  }, [selectedRow]);
+
+  const row = selectedRow ?? cachedRow;
+  if (!row) return null;
+
   return (
-    <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog.Root
+      open={selectedRow !== null}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[60] bg-foreground/25 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0" />
-        <Dialog.Content aria-describedby="movement-product" className="fixed inset-y-0 right-0 z-[61] flex h-dvh w-full max-w-[640px] flex-col bg-card shadow-2xl outline-none motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-right motion-safe:data-[state=open]:duration-300">
+        <Dialog.Overlay className="fixed inset-0 z-[60] bg-foreground/25 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:duration-200" />
+        <Dialog.Content aria-describedby="movement-product" className="fixed inset-y-0 right-0 z-[61] flex h-dvh w-full max-w-[640px] flex-col bg-card shadow-2xl outline-none motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-right motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:slide-out-to-right motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:duration-250">
           <header className="shrink-0 border-b border-border bg-card px-5 py-4 text-foreground sm:px-7">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-medium text-muted-foreground">Detalhes da movimentação</p>

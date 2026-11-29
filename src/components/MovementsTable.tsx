@@ -333,9 +333,7 @@ export function MovementsTable() {
         </section>
       </div>
 
-      {selectedRow && (
-        <MovementDetailDrawer row={selectedRow} onClose={() => setSelectedRow(null)} />
-      )}
+      <MovementDetailDrawer row={selectedRow} onClose={() => setSelectedRow(null)} />
     </div>
   );
 }
