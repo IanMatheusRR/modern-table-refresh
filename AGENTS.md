@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Keep movement details in a dedicated presentation component using the shared dialog primitive and semantic color tokens; this isolates the detail layout and provides focus containment and dismissal behavior.
+- Keep multi-select product groups in a controlled presentation component using the shared dropdown primitive; this preserves keyboard navigation and keeps selection owned by the filter form.

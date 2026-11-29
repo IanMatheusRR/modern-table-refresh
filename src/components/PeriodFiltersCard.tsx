@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Calendar, Check, ChevronDown, ChevronUp, RotateCcw, Search } from "lucide-react";
+import { Calendar, RotateCcw, Search } from "lucide-react";
 import { TOP_PLATES } from "@/data/movement-dashboard";
+import { ProductGroupsDropdown } from "@/components/ProductGroupsDropdown";
 
 const PRODUCT_GROUPS = [
   "ADMINISTRATIVO / FINANCEIRO",
@@ -51,7 +52,6 @@ const fieldClass =
 
 export function PeriodFiltersCard() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [groupsOpen, setGroupsOpen] = useState(true);
   const [appliedAt, setAppliedAt] = useState<string | null>(null);
 
   const activeCount =
@@ -60,15 +60,6 @@ export function PeriodFiltersCard() {
     (filters.movement !== "Todos" ? 1 : 0) +
     (filters.query.trim() ? 1 : 0) +
     filters.groups.length;
-
-  const toggleGroup = (group: string) => {
-    setFilters((current) => ({
-      ...current,
-      groups: current.groups.includes(group)
-        ? current.groups.filter((item) => item !== group)
-        : [...current.groups, group],
-    }));
-  };
 
   const handleReset = () => {
     setFilters(INITIAL_FILTERS);
@@ -186,52 +177,11 @@ export function PeriodFiltersCard() {
         </div>
 
         <div className="mx-5 mt-4 border-t border-border/70 pt-3 sm:mx-6">
-          <button
-            type="button"
-            onClick={() => setGroupsOpen((open) => !open)}
-            aria-expanded={groupsOpen}
-            className="inline-flex items-center gap-1.5 rounded-md py-1 text-xs font-semibold text-foreground transition-colors hover:text-primary"
-          >
-            {groupsOpen ? <ChevronUp className="size-3.5 text-primary" /> : <ChevronDown className="size-3.5 text-muted-foreground" />}
-            Grupos de produto
-            {filters.groups.length > 0 ? (
-              <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-accent-foreground">
-                {filters.groups.length}
-              </span>
-            ) : null}
-          </button>
-
-          {groupsOpen ? (
-            <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Grupos de produto">
-              {PRODUCT_GROUPS.map((group) => {
-                const selected = filters.groups.includes(group);
-                return (
-                  <button
-                    key={group}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => toggleGroup(group)}
-                    className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-all ${
-                      selected
-                        ? "border-primary/45 bg-accent text-accent-foreground shadow-2xs"
-                        : "border-border bg-background/50 text-muted-foreground hover:border-primary/30 hover:bg-card hover:text-foreground"
-                    }`}
-                  >
-                    <span
-                      className={`flex size-3.5 items-center justify-center rounded-sm border transition-colors ${
-                        selected
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-input bg-card"
-                      }`}
-                    >
-                      {selected ? <Check className="size-2.5 stroke-[3]" /> : null}
-                    </span>
-                    <span>{group}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
+          <ProductGroupsDropdown
+            options={PRODUCT_GROUPS}
+            selected={filters.groups}
+            onChange={(groups) => setFilters((current) => ({ ...current, groups }))}
+          />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-muted/30 px-5 py-3 rounded-b-2xl sm:px-6">
