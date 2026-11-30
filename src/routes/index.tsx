@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MaintenanceDashboard } from "@/components/MaintenanceDashboard";
+import { PerformanceIndexDashboard } from "@/components/PerformanceIndexDashboard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Visão operacional — Ordens de serviço e frota" },
+      { title: "Índice de Desempenho — Inteligência da Manutenção" },
       {
         name: "description",
         content:
-          "Acompanhe ordens de serviço abertas, prazos, atrasos e veículos da filial em uma visão operacional.",
+          "Produtividade da oficina, tempo de encerramento e disponibilidade diária da frota em uma visão única.",
       },
-      { property: "og:title", content: "Visão operacional — Ordens de serviço e frota" },
+      { property: "og:title", content: "Índice de Desempenho — Inteligência da Manutenção" },
       {
         property: "og:description",
         content:
-          "Acompanhe ordens de serviço abertas, prazos, atrasos e veículos da filial em uma visão operacional.",
+          "Produtividade da oficina, tempo de encerramento e disponibilidade diária da frota em uma visão única.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,5 +24,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <MaintenanceDashboard />;
+  return <PerformanceIndexDashboard />;
 }
