@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ReceivablesDashboard } from "@/components/ReceivablesDashboard";
+import { DreValidationDashboard } from "@/components/DreValidationDashboard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Prazo médio de recebimento — Contas a receber" },
+      { title: "Validação do DRE — Preparação do DRE" },
       {
         name: "description",
         content:
-          "Prazo médio de recebimento, saldo em aberto por grupo e evolução mensal em uma visão única.",
+          "Classifique o que entra no DRE, vincule grupos e acompanhe o progresso da validação.",
       },
-      { property: "og:title", content: "Prazo médio de recebimento — Contas a receber" },
+      { property: "og:title", content: "Validação do DRE — Preparação do DRE" },
       {
         property: "og:description",
         content:
-          "Prazo médio de recebimento, saldo em aberto por grupo e evolução mensal em uma visão única.",
+          "Classifique o que entra no DRE, vincule grupos e acompanhe o progresso da validação.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,5 +24,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <ReceivablesDashboard />;
+  return <DreValidationDashboard />;
 }
