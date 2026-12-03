@@ -32,3 +32,5 @@ use the editor.
 - Keep movement details in a dedicated presentation component using the shared dialog primitive and semantic color tokens; this isolates the detail layout and provides focus containment and dismissal behavior.
 - Keep multi-select product groups in a controlled presentation component using the shared dropdown primitive; this preserves keyboard navigation and keeps selection owned by the filter form.
 - Keep DRE classification decisions in the pure `applyDecision` helper beside the DRE data, not inside the screen component; this keeps the move rule testable without rendering.
+- Scope the large-screen dashboard theme to the `.wallboard` class in `src/styles.css` instead of the global `.dark` tokens; this keeps the other screens' light theme untouched.
+- Size wallboard text and spacing with viewport-based `clamp()` values and keep the layout within one viewport height on large screens; it is read from a distance without scrolling.

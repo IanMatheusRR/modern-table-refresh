@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DreValidationDashboard } from "@/components/DreValidationDashboard";
+import { WorkshopWallboard } from "@/components/WorkshopWallboard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Validação do DRE — Preparação do DRE" },
+      { title: "Inteligência da oficina — Dashboard de manutenção" },
       {
         name: "description",
         content:
-          "Classifique o que entra no DRE, vincule grupos e acompanhe o progresso da validação.",
+          "Ordens abertas, prazos e criticidade da oficina em um painel para telas grandes.",
       },
-      { property: "og:title", content: "Validação do DRE — Preparação do DRE" },
+      { property: "og:title", content: "Inteligência da oficina — Dashboard de manutenção" },
       {
         property: "og:description",
         content:
-          "Classifique o que entra no DRE, vincule grupos e acompanhe o progresso da validação.",
+          "Ordens abertas, prazos e criticidade da oficina em um painel para telas grandes.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,5 +24,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <DreValidationDashboard />;
+  return <WorkshopWallboard />;
 }

@@ -218,3 +218,38 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* Tema grafite do dashboard de telas grandes: vale apenas dentro de .wallboard. */
+.wallboard {
+  color-scheme: dark;
+  --background: oklch(0.215 0.005 260);
+  --foreground: oklch(0.97 0.003 260);
+  --card: oklch(0.262 0.006 260);
+  --card-foreground: oklch(0.97 0.003 260);
+  --primary: oklch(0.78 0.105 238);
+  --primary-foreground: oklch(0.17 0.01 260);
+  --muted: oklch(0.33 0.007 260);
+  --muted-foreground: oklch(0.76 0.008 260);
+  --accent: oklch(0.33 0.007 260);
+  --accent-foreground: oklch(0.97 0.003 260);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.78 0.105 238);
+  --status-success-fg: oklch(0.83 0.15 155);
+  --status-success-dot: oklch(0.74 0.165 155);
+  --status-info-fg: oklch(0.76 0.115 238);
+  --status-danger-fg: oklch(0.76 0.16 22);
+  --status-danger-dot: oklch(0.67 0.195 22);
+  --status-direct-fg: oklch(0.77 0.125 300);
+  --status-neutral-fg: oklch(0.58 0.01 260);
+  --detail-warm-fg: oklch(0.84 0.14 82);
+}
+
+@keyframes wall-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
