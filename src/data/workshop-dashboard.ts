@@ -19,7 +19,34 @@ export const WALL_SLIDES = [
 ] as const;
 
 export const WALL_SLIDE_SECONDS = 20;
-export const WALL_UPDATED_AT = "03/12/2026 08:18:14";
+export const WALL_UPDATED_AT = "04/12/2026 15:28:09";
+
+export const WALL_DAILY_TARGET = 35;
+
+export const WALL_FLEET_AVAILABILITY = [
+  { date: "01/12", cavalos: 128, carretas: 240 },
+  { date: "02/12", cavalos: 128, carretas: 240 },
+  { date: "03/12", cavalos: 126, carretas: 235 },
+  { date: "04/12", cavalos: 125, carretas: 232 },
+];
+
+export const WALL_SECTOR_CLOSINGS = [
+  { label: "Mecânica", value: 55 },
+  { label: "Borracharia", value: 19 },
+  { label: "Elétrica", value: 19 },
+  { label: "Calibração", value: 15 },
+  { label: "Funilaria", value: 7 },
+  { label: "Lavador", value: 4 },
+  { label: "Solda", value: 4 },
+  { label: "Alinhamento", value: 2 },
+];
+
+export const WALL_DAILY_CLOSED = [
+  { date: "01/12", value: 27 },
+  { date: "02/12", value: 36 },
+  { date: "03/12", value: 0 },
+  { date: "04/12", value: 19 },
+];
 
 export const OPEN_ORDERS = 100;
 export const AVERAGE_DELAY_DAYS = 3;

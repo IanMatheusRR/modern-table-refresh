@@ -16,6 +16,7 @@ import {
   type WallSegment,
   type WallTone,
 } from "@/data/workshop-dashboard";
+import { PerformanceWallSlide } from "@/components/PerformanceWallSlide";
 
 const TONES: Record<WallTone, { text: string; bg: string; stroke: string }> = {
   info: { text: "text-status-info-fg", bg: "bg-status-info-fg", stroke: "stroke-status-info-fg" },
@@ -255,7 +256,7 @@ function MaintenanceSlide() {
 }
 
 export function WorkshopWallboard() {
-  const [slide, setSlide] = useState(1);
+  const [slide, setSlide] = useState(0);
   const [playing, setPlaying] = useState(false);
   const count = WALL_SLIDES.length;
   const go = (index: number) => setSlide(((index % count) + count) % count);
@@ -312,7 +313,7 @@ export function WorkshopWallboard() {
         <div className="min-w-0">
           <p className={`${eyebrow} text-muted-foreground`}>{slideName}</p>
           <h2 className="truncate text-[clamp(1.125rem,1.55vw,2.25rem)] font-bold tracking-tight text-foreground">
-            {slide === 1 ? "Ordens abertas, prazos e criticidade" : slideName}
+            {slide === 0 ? "Produtividade e disponibilidade da frota" : slide === 1 ? "Ordens abertas, prazos e criticidade" : slideName}
           </h2>
         </div>
         <p className="col-span-2 text-[clamp(0.6875rem,0.72vw,0.9375rem)] text-muted-foreground lg:col-span-1">
@@ -320,7 +321,9 @@ export function WorkshopWallboard() {
         </p>
       </div>
 
-      {slide === 1 ? (
+      {slide === 0 ? (
+        <PerformanceWallSlide key={slide} />
+      ) : slide === 1 ? (
         <MaintenanceSlide key={slide} />
       ) : (
         <section
