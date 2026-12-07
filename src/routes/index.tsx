@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { WorkshopWallboard } from "@/components/WorkshopWallboard";
+import { FleetPerformanceDashboard } from "@/components/FleetPerformanceDashboard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Inteligência da oficina — Dashboard de manutenção" },
+      { title: "Desempenho da frota — Quilometragem e rodagem" },
       {
         name: "description",
         content:
-          "Ordens abertas, prazos e criticidade da oficina em um painel para telas grandes.",
+          "Indicadores de quilometragem da frota, rodagem por mês e dia e composição por veículo.",
       },
-      { property: "og:title", content: "Inteligência da oficina — Dashboard de manutenção" },
+      { property: "og:title", content: "Desempenho da frota — Quilometragem e rodagem" },
       {
         property: "og:description",
         content:
-          "Ordens abertas, prazos e criticidade da oficina em um painel para telas grandes.",
+          "Indicadores de quilometragem da frota, rodagem por mês e dia e composição por veículo.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,5 +24,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <WorkshopWallboard />;
+  return <FleetPerformanceDashboard />;
 }
