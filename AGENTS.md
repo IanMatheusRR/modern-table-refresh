@@ -36,3 +36,5 @@ use the editor.
 - Size wallboard text and spacing with viewport-based `clamp()` values and keep the layout within one viewport height on large screens; it is read from a distance without scrolling.
 
 - Keep fleet mileage charts in a reusable presentation component and reference data in a separate module; this shares chart styling without mixing telemetry examples into the page layout.
+
+- Keep the regional TV display separate from operational screens, with geographic source data and rotation helpers in dedicated modules; this keeps regional navigation testable and avoids leaking the dark theme.

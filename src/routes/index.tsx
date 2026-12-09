@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FleetPerformanceDashboard } from "@/components/FleetPerformanceDashboard";
+import { RegionalFleetWallboard } from "@/components/RegionalFleetWallboard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Desempenho da frota — Quilometragem e rodagem" },
+      { title: "Dellmar — Visão regional da frota" },
       {
         name: "description",
         content:
-          "Indicadores de quilometragem da frota, rodagem por mês e dia e composição por veículo.",
+          "Mapa regional da frota com indicadores operacionais e alternância entre as regiões do Brasil.",
       },
-      { property: "og:title", content: "Desempenho da frota — Quilometragem e rodagem" },
+      { property: "og:title", content: "Dellmar — Visão regional da frota" },
       {
         property: "og:description",
         content:
-          "Indicadores de quilometragem da frota, rodagem por mês e dia e composição por veículo.",
+          "Mapa regional da frota com indicadores operacionais e alternância entre as regiões do Brasil.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,5 +24,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <FleetPerformanceDashboard />;
+  return <RegionalFleetWallboard />;
 }
